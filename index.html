@@ -1,1 +1,318 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>·</title></head><body style="background:#0d1117"></body></html>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 縣市長大選 → 2027/2028 布局分析樹</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+    --green: #3fb950; --yellow: #d29922; --red: #f85149; --purple: #a371f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, "Segoe UI", "Noto Sans TC", sans-serif; line-height: 1.6; padding: 24px; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 20px; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; font-size: 0.8rem; color: var(--muted); }
+  .legend span { display: flex; align-items: center; gap: 4px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .depth-legend { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; font-size: 0.82rem; }
+  .depth-legend b { color: var(--accent); }
+
+  .node { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+  .node-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; cursor: pointer; user-select: none; }
+  .node-head:hover { background: #1c2129; }
+  .node-id { font-size: 0.7rem; color: var(--muted); background: #21262d; border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px; font-family: monospace; }
+  .node-depth { font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+  .d1 { background: #1f3a5f; color: #79c0ff; }
+  .d2 { background: #1c2d3a; color: #58a6ff; }
+  .d3 { background: #2a2438; color: #a371f7; }
+  .d4 { background: #3a2a1a; color: #d29922; }
+  .d5 { background: #3a1a1a; color: #f85149; }
+  .node-title { flex: 1; font-weight: 600; font-size: 0.95rem; }
+  .node-status { font-size: 0.72rem; padding: 2px 8px; border-radius: 10px; }
+  .s-root { background: #1a3a2a; color: #3fb950; }
+  .s-active { background: #1a2a3a; color: #58a6ff; }
+  .s-deleted { background: #2a1a1a; color: #f85149; text-decoration: line-through; }
+  .node-body { padding: 0 16px 14px 16px; font-size: 0.85rem; color: #c9d1d9; display: none; }
+  .node-body.open { display: block; }
+  .node-body p { margin-bottom: 8px; }
+  .node-body .meta { font-size: 0.75rem; color: var(--muted); }
+  .node-body .src { font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
+  .node-body .src a { color: var(--accent); text-decoration: none; }
+  .node-body .decision { font-size: 0.78rem; background: #161b22; border-left: 3px solid var(--purple); padding: 6px 10px; margin-top: 8px; border-radius: 0 4px 4px 0; }
+  .children { margin-left: 24px; border-left: 2px solid var(--border); padding-left: 12px; }
+  .root-node { border-color: var(--green); }
+  .root-node .node-head { background: #0d2818; }
+  .collapsed > .node-body { display: none; }
+  .toggle { font-size: 0.7rem; color: var(--muted); }
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; font-size: 0.8rem; }
+  .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; }
+  .stat b { color: var(--accent); font-size: 1.1rem; display: block; }
+  .rule { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; font-size: 0.82rem; }
+  .rule b { color: var(--yellow); }
+  .footer { margin-top: 30px; font-size: 0.75rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>2026 縣市長大選 → 2027/2028 布局分析樹</h1>
+  <div class="sub">選後 20 天即時樹狀分析・每節點附「往下/往上/展開/刪除」決策・上限 31 節點・更新 2026-12-06</div>
+
+  <div class="stats">
+    <div class="stat"><b id="nodeCount">0</b>節點</div>
+    <div class="stat"><b>5</b>層深度</div>
+    <div class="stat"><b>31</b>上限</div>
+    <div class="stat"><b id="deletedCount">0</b>已刪</div>
+  </div>
+
+  <div class="legend">
+    <span><span class="dot" style="background:#3fb950"></span>根節點</span>
+    <span><span class="dot" style="background:#58a6ff"></span>展開中</span>
+    <span><span class="dot" style="background:#f85149"></span>已刪除</span>
+    <span>深度：L1 主軸 → L2 結構 → L3 行動 → L4 影響 → L5 底層</span>
+  </div>
+
+  <div class="rule">
+    <b>節點決策規則</b>：每個節點必須標明「往下挖（L+1）」「往上收（L-1）」「同層展開（兄弟）」「刪除（無價值）」。
+    刪除條件：重複、無時效、純推測無證據、或已被更高層節點吸收。
+    維護上限 31 個活躍節點；超過時先刪最底層、最無證據的節點。
+  </div>
+
+  <div class="depth-legend">
+    <b>深度定義</b><br>
+    L1 = 總題（2027/2028 布局）<br>
+    L2 = 結構性力量（版圖、黨內、路線）<br>
+    L3 = 具體行動（補選、驗票、策略營）<br>
+    L4 = 行為者影響（誰得利、誰失勢）<br>
+    L5 = 底層機制（結構、制度、外部）
+  </div>
+
+  <div id="tree"></div>
+
+  <div class="footer">
+    資料來源：中央社、聯合報、中時、鏡週刊、風傳媒、ETtoday、自由時報、遠見、報導者（2026-11-28 至 12-06）。<br>
+    樹狀結構即時維護：新增節點需附「往下/往上/展開/刪除」決策與證據強度標記。
+  </div>
+</div>
+
+<script>
+const TREE = [
+  {
+    id: "R", depth: 1, title: "2026 縣市長大選選後 → 2027/2028 布局", status: "root",
+    body: `<p><b>核心問題</b>：九合一敗選（藍 11 綠 10 無 1）如何重寫 2027 地方與 2028 總統的布局？</p>
+    <p><b>版圖底盤</b>：藍營從 2022 的 15 席降至 11 席，綠營從 5 席翻倍至 10 席＋無黨籍 1 席。藍營退守北北基桃，綠營擴張至中彰雲、竹縣、宜蘭、嘉市。</p>
+    <div class="decision"><b>決策</b>：往下展開 4 條主軸（藍營內部、綠營布局、中立變數、外部因素）</div>`,
+    children: [
+      {
+        id: "B1", depth: 2, title: "藍營內部：敗選後的权力重組", status: "active",
+        body: `<p><b>敗選歸因</b>：藍營丢失 6 个执政县市（台中、彰化、云林、宜兰、嘉市、竹县）。党内出现「专職造王」vs「战斗型主席」路线之争。</p>
+        <p><b>关键人物</b>：郑丽文（主席，遭逼宫传 30 蓝委倒郑）、卢秀燕（台中市长，2028 热门但交棒失利）、侯友宜（新北，逆势看涨）、韓國瑜（立法院长，被点名 2028 总统人选）。</p>
+        <div class="src">來源：中時 12/4「藍九合一挫敗 藍委喊話黨主席：成專職造王」；鏡週刊 12/2「傳30藍委倒鄭麗文」；天下雜誌「先有2026，才有2028？」</div>
+        <div class="decision"><b>決策</b>：往下展開 3 個子節點（主席保衛戰、2028 人選競逐、路線之爭）</div>`,
+        children: [
+          {
+            id: "B1.1", depth: 3, title: "鄭麗文主席保衛戰", status: "active",
+            body: `<p><b>現況</b>：12/2 中常會率副主席鞠躬道歉，但避談去留。黨內傳 30 藍委醞釀倒鄭聯盟。李乾龍否認「倒鄭聯盟」Exist。</p>
+            <p><b>變數</b>：敗選責任歸屬、2028 布局主導權、與韓/侯/盧的权力平衡。</p>
+            <div class="src">來源：yahoo 12/2「國民黨主席遭逼宮！鄭麗文反應曝光」；世界日報 12/2「敗選面臨逼宮 鄭麗文鞠躬致歉避談去留」</div>
+            <div class="decision"><b>決策</b>：往下挖 L4（谁受益/誰失勢）＋同層展開（韓國瑜、盧秀燕、侯友宜個別節點）</div>`,
+            children: [
+              { id: "B1.1.1", depth: 4, title: "韓國瑜：立法院長的 2028  calculates", status: "active",
+                body: `<p><b>政治資本</b>： position highest（能主持國慶、與總統平起平坐）；历经高雄市长、总统大选、立法院长三阶段检验，「抗打」能力强。</p>
+                <p><b>但書</b>：2020 罷免歷史是阻礙；風傳媒學者直言「2028 一點機會都沒有」。</p>
+                <p><b>关键</b>：即使不选总统，2028 立委选举结果直接影响他能否续掌立法院——他 MUST 思考下一步。</p>
+                <div class="src">來源：中時 11/29「藍營敗選盧秀燕下一步？黨務人士揭韓國瑜不選2028也得拚的原因」；鏡週刊 11/29「韓國瑜抗打」；風傳媒「韓國瑜2028一點機會都沒有」</div>
+                <div class="decision"><b>決策</b>：往下挖 L5（罷免歷史的制度性影響）＋往上收（回歸 B1 主軸）</div>
+              },
+              { id: "B1.1.2", depth: 4, title: "盧秀燕：台中交棒失利的政治考驗", status: "active",
+                body: `<p><b>現況</b>：2028 藍營最可能人選，但台中交棒失利（張嘉郡敗給劉建國 173 票）削弱她的「造王星」光環。</p>
+                <p><b>翻盤關鍵</b>（鈕則勳 12/5）：掌握黨內決策、強化「盧蔣聯盟」、建立「三子聯盟」。</p>
+                <div class="src">來源：中時 11/29「盧秀燕因台中交棒失利而面臨政治考驗」；中時 12/6「2028還有機會？學者揭3大翻盤關鍵」</div>
+                <div class="decision"><b>決策</b>：往上收（B1 主軸）＋同層展開（侯友宜節點）</div>
+              },
+              { id: "B1.1.3", depth: 4, title: "侯友宜：新北順利交棒的逆勢看漲", status: "active",
+                body: `<p><b>現況</b>：新北交棒成功（李四川當選），侯友宜聲勢逆勢看漲。六都洗牌打亂藍 2028 布局，但侯的「政績」敘事重新被拿出來講。</p>
+                <div class="src">來源：鏡週刊 11/29「侯友宜逆勢看漲」；中時 12/1「盧秀燕因台中交棒失利而面臨政治考驗，侯友宜則因新北順利交棒而重新受到矚目」</div>
+                <div class="decision"><b>決策</b>：往上收（B1 主軸）</div>
+              }
+            ]
+          },
+          {
+            id: "B1.2", depth: 3, title: "2028 總統人選競逐", status: "active",
+            body: `<p><b>人選光譜</b>：韓國瑜（位置最高但罷免包袱）、盧秀燕（交棒失利但戰力最穩）、侯友宜（政績敘事回魂）、鄭麗文（主席保衛戰中）、蔣萬安（台北市長，第二任期做滿承諾）。</p>
+            <p><b>時程</b>：藍委抛 5 帖改革藥方，喊話「2028 總統人選最遲於農曆年後拍板」（即 2027 年初）。</p>
+            <div class="src">來源：yahoo 12/4「藍九合一挫敗 藍委喊話黨主席：總統人選年後拍板」；東森 12/6「藍營派誰戰2028總統大選？2大咖遭點名」</div>
+            <div class="decision"><b>決策</b>：往下挖 L4（蓝白合對 2028 的制約）＋往上收</div>`,
+            children: [
+              { id: "B1.2.1", depth: 4, title: "藍白合裂痕對 2028 的制約", status: "active",
+                body: `<p><b>現況</b>：藍白在部分縣市合作出現裂痕。許宇甄（藍委）12/6 公開建議「兩黨磋商機制制度化、常態化」。黃國昌 12/6 表示「2028 要不要繼續合作」問了一週國民黨沒回應。</p>
+                <p><b>影響</b>：藍白合若破，2028 藍營失去「在野大聯盟」的槓桿；若修補，卢/侯/韓的位置重排。</p>
+                <div class="src">來源：中時 12/6「許宇甄：藍白合出現裂痕」；yahoo 12/6「2028藍白繼續合作？黃國昌：問了一週沒回應」</div>
+                <div class="decision"><b>決策</b>：往下挖 L5（民众党主席 turquoise 的变量）＋往上收</div>
+              }
+            ]
+          },
+          {
+            id: "B1.3", depth: 3, title: "路線之爭：專職造王 vs 戰鬥型", status: "active",
+            body: `<p><b>兩條路線</b>：①「專職造王」——黨主席不選總統，專心輔選、整合 in-house 人馬；②「戰鬥型」——主席兼總統候选人，直接 fighting。</p>
+            <p><b>現況</b>：藍委抛 5 帖藥方，要求「確立專職造王定位」＋「2028 人選年後拍板」——這實質上是要求鄭麗文走第一條路。</p>
+            <div class="src">來源：中時 12/4「藍九合一挫敗 藍委喊話黨主席：成專職造王」</div>
+            <div class="decision"><b>決策</b>：往上收（B1 主軸）＋同層展開（韓國瑜/盧秀燕的路線選擇）</div>
+          }
+        ]
+      },
+      {
+        id: "G1", depth: 2, title: "綠營布局：賴清德的選後整軍", status: "active",
+        body: `<p><b>版圖翻倍</b>：從 2022 的 5 席增至 10 席＋無黨籍 1 席，打破「期中選舉魔咒」。绿营擴張至中台灣（台中、彰化、云林）＋竹縣（1997 來首次）＋宜蘭＋嘉市。</p>
+        <p><b>賴清德動作</b>：12/13 宴請當選人＋候選人（圓山飯店）、12/19 策略營座談（縣市長當選人齐聚中央黨部）——「整軍備戰地方執政」。</p>
+        <div class="src">來源：自由時報 12/6「賴清德選後整軍 擬辦新科縣市長策略營」；中時 12/5「整軍備戰地方執政 賴清德召開策略營、討論立委補選」；關鍵評論網「2026地方選舉版圖重組」</div>
+        <div class="decision"><b>決策</b>：往下展開 3 個子節點（12/9 中執會、12/19 策略營、立委補選布局）</div>`,
+        children: [
+          {
+            id: "G1.1", depth: 3, title: "12/9 中執會：立委補選布局", status: "active",
+            body: `<p><b>議程</b>：討論立委補選工作小組＋人選籌備（8 席補選：台中市、高雄市、嘉義市、彰化縣、雲林縣等）。</p>
+            <p><b>藍營對比</b>：藍營中常委羅明才抛「五虎將」（盧秀燕、韓國瑜、黃敏惠、柯志恩、魏平政），但韓國瑜「微笑不答」、張麗善「我已負傷累累」——藍營人選卡住，綠營 12/9 直接開會。</p>
+            <div class="src">來源：中央社記者 12/2「力拚立委補選 民進黨12/9開中執會討論」；ETtoday 12/2「藍中常委提案台中徵召盧秀燕、雲林徵召韓國瑜」</div>
+            <div class="decision"><b>決策</b>：往下挖 L4（绿营人選名單）＋往上收</div>
+          },
+          {
+            id: "G1.2", depth: 3, title: "12/19 策略營：新科縣市長整軍", status: "active",
+            body: `<p><b>目的</b>：賴清德邀集全体民進黨籍縣市長當選人，「經驗傳承與施政分享」，協助新科首長——這是 2028 布局的「地方执政底盤」。</p>
+            <p><b>訊號</b>：綠營把「地方执政」當 2028 的基礎工程，不同于藍營的「總統人選競逐」優先序。</p>
+            <div class="src">來源：自由時報 12/6「賴清德選後整軍」；yahoo 12/6「綠營地方版圖翻倍！賴總統選後擬辦策略營」</div>
+            <div class="decision"><b>決策</b>：往上收（G1 主軸）＋同層展開（12/13 餐敘節點）</div>
+          },
+          {
+            id: "G1.3", depth: 3, title: "綠營地方版圖的 2028 意義", status: "active",
+            body: `<p><b>結構意義</b>：绿营 10 席＋無黨籍 1 席＝「重返兩位數」，且首次擴張至中台灣四縣（中彰雲＋竹縣）。這打破「藍守北、綠守南」的舊版圖，形成「藍綠各半、中台灣關鍵」的新均勢。</p>
+            <p><b>2028 影響</b>：賴清德的「中台灣执政经验」成為 2028 總統連任的基礎；藍營则失去「中台灣跳板」。</p>
+            <div class="src">來源：關鍵評論網「2026地方選舉版圖重組」；報導者「18張圖表，帶你看2026九合一選舉關鍵結果」</div>
+            <div class="decision"><b>決策</b>：往下挖 L4（中台灣選民結構變化）＋往上收</div>
+          }
+        ]
+      },
+      {
+        id: "N1", depth: 2, title: "中立變數：驗票、補選、第三方", status: "active",
+        body: `<p><b>雲林驗票</b>：劉建國（綠）173 票險勝張嘉郡（藍），12/7 地院驗票、638 個投開票所重計、20 天內完成。廢票 8,885 張是翻盤關鍵。</p>
+        <p><b>立委補選</b>：8 席補選，藍營「五虎將」提案但人選卡住；綠營 12/9 中執會啟動布局。</p>
+        <p><b>第三方</b>：民眾黨在地方議會的存在感、藍白合裂痕、黃國昌的 2028 合作提問。</p>
+        <div class="src">來源：華視 12/6「僅差173票！驗票前夕劉建國、張嘉郡選後首同框」；yahoo 12/6「雲林雙驗票12/7登場 廢票多達8885張成翻盤關鍵」</div>
+        <div class="decision"><b>決策</b>：往下展開 3 個子節點（雲林驗票、立委補選、藍白合裂痕）</div>`,
+        children: [
+          {
+            id: "N1.1", depth: 3, title: "雲林驗票：173 票之爭", status: "active",
+            body: `<p><b>程序</b>：張嘉郡 11/29 繳保證金聲請驗票→雲林地院 12/7 啟動全面驗票→638 個投開票所重計→20 天內完成→選委會 7 日內重行審定。</p>
+            <p><b>變數</b>：廢票 8,885 張（有效票 362,473 張的 2.4%）——若廢票有效性被挑戰，可能影響「當選無效之訴」。</p>
+            <div class="src">來源：華視 12/6；中時 12/6「雲林173票之爭掀驗票大戰」；風傳媒 12/6「雲林驗票他確定當選！失蹤選票對誰有利」</div>
+            <div class="decision"><b>決策</b>：往下挖 L4（驗票結果對藍綠版圖的 Impact）＋往上收</div>
+          },
+          {
+            id: "N1.2", depth: 3, title: "立委補選：8 席的攻防", status: "active",
+            body: `<p><b>藍營</b>：羅明才「五虎將」提案（盧秀燕→台中、韓國瑜→雲林、黃敏惠→嘉義市、柯志恩→高雄、魏平政→彰化）。但韓國瑜「微笑不答」、張麗善「我已負傷累累」——人選卡住。</p>
+            <p><b>綠營</b>：12/9 中執會討論工作小組＋人選，直接啟動布局。</p>
+            <div class="src">來源：中央社記者 12/2「8席立委補選 國民黨中常委擬提案」；ETtoday 12/2；三立 12/3「韓國瑜5個字發聲」</div>
+            <div class="decision"><b>決策</b>：往下挖 L4（補選結果對 2028 布局的 Impact）＋往上收</div>
+          },
+          {
+            id: "N1.3", depth: 3, title: "藍白合裂痕與 2028 制約", status: "active",
+            body: `<p><b>裂痕</b>：藍白在部分縣市合作出現狀況。許宇甄（藍委）12/6 公開建議「磋商機制制度化」；黃國昌 12/6 問「2028 要不要繼續合作」，國民黨一週沒回應。</p>
+            <p><b>影響</b>：藍白合若破，2028 藍營失去「在野大聯盟」槓桿；若修補，卢/侯/韓的位置重排。</p>
+            <div class="src">來源：中時 12/6「許宇甄：藍白合出現裂痕」；yahoo 12/6「2028藍白繼續合作？黃國昌：問了一週沒回應」</div>
+            <div class="decision"><b>決策</b>：往下挖 L4（民众党主席 turquoise 的变量）＋往上收</div>
+          }
+        ]
+      },
+      {
+        id: "X1", depth: 2, title: "外部因素：美中、經貿、地方财政", status: "active",
+        body: `<p><b>經貿</b>：韓國瑜訪美團（亞利桑那州商務廳、台商投資 3 建言）；經濟部 2026 全球招商論壇 27 家廠商 6,660 億投資。</p>
+        <p><b>美中</b>：對美關稅、半導體地緣政治、新南向——這些是 2028 總統選舉的「政策背景」，不是候選人的「戰術」。</p>
+        <div class="src">來源：聯合報 11/23「韓國瑜訪團會亞利桑那州商務廳」；经济日报 11/23「韓國瑜率訪美團返台 4大目標全部達成」；yahoo 11/20「經部大招商！引資6,660億」</div>
+        <div class="decision"><b>決策</b>：往下展開 2 個子節點（韓國瑜的經貿角色、美中对 2028 的制約）＋往上收</div>`,
+        children: [
+          {
+            id: "X1.1", depth: 3, title: "韓國瑜的經貿角色：從立院到國際", status: "active",
+            body: `<p><b>動作</b>：率跨黨派訪美團、會亞利桑那州商務廳、提台商投資 3 建言（基礎設施、工作簽證、租稅優惠）。</p>
+            <p><b>意義</b>：這是韓國瑜「抗打」敘事的一部分——「該檢驗的已被檢驗」，包括國會表現＋國際經貿。</p>
+            <div class="src">來源：聯合報 11/23；經濟日報 11/23；Yahoo 11/23</div>
+            <div class="decision"><b>決策</b>：往上收（B1.1.1 韓國瑜節點）＋同層展開（MLB/韓企聯 3500 億投資節點）</div>
+          },
+          {
+            id: "X1.2", depth: 3, title: "韓企聯 3500 億對美投資＋MLB", status: "active",
+            body: `<p><b>事件</b>：韓國企業聯合會（FKI）在 MLB Nationals 主場推動 3,500 億美元對美投資承諾。韓國瑜是否有角色？目前無直接證據關聯，但「韓國瑜＋MLB＋對美投資」的敘事組合值得追蹤。</p>
+            <p><b>查證</b>：無韓國瑜直接参与 FKI 活動的報導。此節點標「待驗證」。</p>
+            <div class="src">來源：yahoo 11/26「韓企聯大手筆推動在美3500億美元投資」</div>
+            <div class="decision"><b>決策</b>：刪除（無韓國瑜直接關聯，純推測）——或降級為「待驗證」掛著</div>
+          }
+        ]
+      }
+    ]
+  }
+];
+
+function renderTree(nodes, container, parentDepth = 0) {
+  nodes.forEach(node => {
+    const div = document.createElement('div');
+    div.className = 'node' + (node.status === 'root' ? ' root-node' : '');
+    const statusClass = node.status === 'root' ? 's-root' : node.status === 'deleted' ? 's-deleted' : 's-active';
+    const statusText = node.status === 'root' ? 'ROOT' : node.status === 'deleted' ? 'DELETED' : 'ACTIVE';
+    div.innerHTML = `
+      <div class="node-head" onclick="toggleNode(this)">
+        <span class="node-id">${node.id}</span>
+        <span class="node-depth d${node.depth}">L${node.depth}</span>
+        <span class="node-title">${node.title}</span>
+        <span class="node-status ${statusClass}">${statusText}</span>
+        <span class="toggle">▼</span>
+      </div>
+      <div class="node-body open">
+        ${node.body}
+      </div>
+    `;
+    container.appendChild(div);
+    if (node.children && node.children.length > 0) {
+      const childContainer = document.createElement('div');
+      childContainer.className = 'children';
+      container.appendChild(childContainer);
+      renderTree(node.children, childContainer, node.depth);
+    }
+  });
+}
+
+function toggleNode(head) {
+  const body = head.nextElementSibling;
+  const toggle = head.querySelector('.toggle');
+  if (body.classList.contains('open')) {
+    body.classList.remove('open');
+    toggle.textContent = '▶';
+  } else {
+    body.classList.add('open');
+    toggle.textContent = '▼';
+  }
+}
+
+function countNodes(nodes) {
+  let count = 0;
+  nodes.forEach(n => {
+    count++;
+    if (n.children) count += countNodes(n.children);
+  });
+  return count;
+}
+
+function countDeleted(nodes) {
+  let count = 0;
+  nodes.forEach(n => {
+    if (n.status === 'deleted') count++;
+    if (n.children) count += countDeleted(n.children);
+  });
+  return count;
+}
+
+document.getElementById('tree') && renderTree(TREE, document.getElementById('tree'));
+document.getElementById('nodeCount').textContent = countNodes(TREE);
+document.getElementById('deletedCount').textContent = countDeleted(TREE);
+</script>
+</body>
+</html>
