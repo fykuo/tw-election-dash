@@ -93,7 +93,231 @@
     樹狀結構即時維護：新增節點需附「往下挖／往上收／同層展開／刪除」決策與證據強度標記。
   </div>
 </div>
-<script src="tree-data.js"></script>
-<script src="tree-render.js"></script>
+<script>
+const TREE = [
+  {
+    id: "R", depth: 1, title: "2026 縣市長大選選後 → 2027/2028 布局", status: "root",
+    body: "<p><b>核心問題</b>：九合一敗選（藍 11 綠 10 無 1）如何重寫 2027 地方與 2028 總統的布局？</p>" +
+      "<p><b>版圖底盤</b>：藍營從 2022 的 15 席降至 11 席，綠營從 5 席翻倍至 10 席＋無黨籍 1 席。藍營退守北北基桃，綠營擴張至中彰雲、竹縣、宜蘭、嘉市。</p>" +
+      "<div class='decision'><b>決策</b>：往下展開 4 條主軸（藍營內部、綠營布局、中立變數、外部因素）</div>",
+    children: [
+      {
+        id: "B1", depth: 2, title: "藍營內部：敗選後的权力重組", status: "active",
+        body: "<p><b>敗選歸因</b>：藍營丢失 6 個執政縣市（台中、彰化、云林、宜蘭、嘉市、竹縣）。黨內出現「專職造王」vs「戰鬥型主席」路線之爭。</p>" +
+          "<p><b>關鍵人物</b>：鄭麗文（主席，遭逼宮傳 30 藍委倒鄭）、盧秀燕（台中市长，2028 熱門但交棒失利）、侯友宜（新北，逆勢看漲）、韓國瑜（立法院長，被點名 2028 總統人選）。</p>" +
+          "<div class='src'>來源：中時 12/4「藍九合一挫敗 藍委喊話黨主席：成專職造王」；鏡週刊 12/2「傳30藍委倒鄭麗文」</div>" +
+          "<div class='decision'><b>決策</b>：往下展開 3 個子節點（主席保衛戰、2028 人選競逐、路線之爭）</div>",
+        children: [
+          {
+            id: "B1.1", depth: 3, title: "鄭麗文主席保衛戰", status: "active",
+            body: "<p><b>現況</b>：12/2 中常會率副主席鞠躬道歉，但避談去留。黨內傳 30 藍委醞釀倒鄭聯盟。李乾龍否認「倒鄭聯盟」存在。</p>" +
+              "<p><b>變數</b>：敗選責任歸屬、2028 布局主導權、與韓／侯／盧的权力平衡。</p>" +
+              "<div class='src'>來源：yahoo 12/2「國民黨主席遭逼宮！鄭麗文反應曝光」；世界日報 12/2「敗選面臨逼宮 鄭麗文鞠躬致歉避談去留」</div>" +
+              "<div class='decision'><b>決策</b>：往下挖 L4（誰受益／誰失勢）＋同層展開（韓國瑜、盧秀燕、侯友宜個別節點）</div>",
+            children: [
+              { id: "B1.1.1", depth: 4, title: "韓國瑜：立法院長的 2028 計算", status: "active",
+                body: "<p><b>政治資本</b>：位置最高（能主持國慶、與總統平起平坐）；歷經高雄市长、總統大選、立法院長三階段檢驗，「抗打」能力強。</p>" +
+                  "<p><b>但書</b>：2020 罷免歷史是阻礙；風傳媒學者直言「2028 一點機會都沒有」。</p>" +
+                  "<p><b>關鍵</b>：即使不选總統，2028 立委選舉結果直接影響他能否續掌立法院——他 MUST 思考下一步。</p>" +
+                  "<div class='src'>來源：中時 11/29；鏡週刊 11/29「韓國瑜抗打」；風傳媒「韓國瑜2028一點機會都沒有」</div>" +
+                  "<div class='decision'><b>決策</b>：往下挖 L5（罷免歷史的制度性影響）＋往上收（回歸 B1 主軸）</div>" },
+              { id: "B1.1.2", depth: 4, title: "盧秀燕：台中交棒失利的政治考驗", status: "active",
+                body: "<p><b>現況</b>：2028 藍營最可能人選，但台中交棒失利（張嘉郡敗給劉建國 173 票）削弱她的「造王星」光環。</p>" +
+                  "<p><b>翻盤關鍵</b>（鈕則勳 12/5）：掌握黨內決策、強化「盧蔣聯盟」、建立「三子聯盟」。</p>" +
+                  "<div class='src'>來源：中時 11/29「盧秀燕因台中交棒失利而面臨政治考驗」；中時 12/6「2028還有機會？學者揭3大翻盤關鍵」</div>" +
+                  "<div class='decision'><b>決策</b>：往上收（B1 主軸）＋同層展開（侯友宜節點）</div>" },
+              { id: "B1.1.3", depth: 4, title: "侯友宜：新北順利交棒的逆勢看漲", status: "active",
+                body: "<p><b>現況</b>：新北交棒成功（李四川當選），侯友宜聲勢逆勢看漲。六都洗牌打亂藍 2028 布局，但侯的「政績」敘事重新被拿出來講。</p>" +
+                  "<div class='src'>來源：鏡週刊 11/29「侯友宜逆勢看漲」；中時 12/1</div>" +
+                  "<div class='decision'><b>決策</b>：往上收（B1 主軸）</div>" }
+            ]
+          },
+          {
+            id: "B1.2", depth: 3, title: "2028 總統人選競逐", status: "active",
+            body: "<p><b>人選光譜</b>：韓國瑜（位置最高但罷免包袱）、盧秀燕（交棒失利但戰力最穩）、侯友宜（政績敘事回魂）、鄭麗文（主席保衛戰中）、蔣萬安（台北市長，第二任期做滿承諾）。</p>" +
+              "<p><b>時程</b>：藍委抛 5 帖改革藥方，喊話「2028 總統人選最遲於農曆年後拍板」（即 2027 年初）。</p>" +
+              "<div class='src'>來源：yahoo 12/4「藍九合一挫敗 藍委喊話黨主席：總統人選年後拍板」；東森 12/6「藍營派誰戰2028總統大選？2大咖遭點名」</div>" +
+              "<div class='decision'><b>決策</b>：往下挖 L4（藍白合對 2028 的制約）＋往上收</div>",
+            children: [
+              { id: "B1.2.1", depth: 4, title: "藍白合裂痕對 2028 的制約", status: "active",
+                body: "<p><b>現況</b>：藍白在部分縣市合作出現裂痕。許宇甄（藍委）12/6 公開建議「兩黨磋商機制制度化、常態化」。黃國昌 12/6 表示「2028 要不要繼續合作」問了一週國民黨沒回應。</p>" +
+                  "<p><b>影響</b>：藍白合若破，2028 藍營失去「在野大聯盟」的槓桿；若修補，盧／侯／韓的位置重排。</p>" +
+                  "<div class='src'>來源：中時 12/6「許宇甄：藍白合出現裂痕」；yahoo 12/6「2028藍白繼續合作？黃國昌：問了一週沒回應」</div>" +
+                  "<div class='decision'><b>決策</b>：往下挖 L5（民眾党主席黃國昌的变量）＋往上收</div>" }
+            ]
+          },
+          {
+            id: "B1.3", depth: 3, title: "路線之爭：專職造王 vs 戰鬥型", status: "active",
+            body: "<p><b>兩條路線</b>：①「專職造王」——黨主席不选總統，專心輔選、整合 in-house 人馬；②「戰鬥型」——主席兼總統候選人，直接 fighting。</p>" +
+              "<p><b>現況</b>：藍委抛 5 帖藥方，要求「確立專職造王定位」＋「2028 人選年後拍板」——這實質上是要求鄭麗文走第一條路。</p>" +
+              "<div class='src'>來源：中時 12/4「藍九合一挫敗 藍委喊話黨主席：成專職造王」</div>" +
+              "<div class='decision'><b>決策</b>：往上收（B1 主軸）＋同層展開（韓國瑜／盧秀燕的路線選擇）</div>" }
+        ]
+      },
+      {
+        id: "G1", depth: 2, title: "綠營布局：賴清德的選後整軍", status: "active",
+        body: "<p><b>版圖翻倍</b>：從 2022 的 5 席增至 10 席＋無黨籍 1 席，打破「期中選舉魔咒」。綠營擴張至中台灣（台中、彰化、云林）＋竹縣（1997 來首次）＋宜蘭＋嘉市。</p>" +
+          "<p><b>賴清德動作</b>：12/13 宴請當選人＋候選人（圓山飯店）、12/19 策略營座談（縣市長當選人齊聚中央黨部）——「整軍備戰地方執政」。</p>" +
+          "<div class='src'>來源：自由時報 12/6「賴清德選後整軍 擬辦新科縣市長策略營」；中時 12/5「整軍備戰地方執政 賴清德召開策略營、討論立委補選」</div>" +
+          "<div class='decision'><b>決策</b>：往下展開 3 個子節點（12/9 中執會、12/19 策略營、立委補選布局）</div>",
+        children: [
+          {
+            id: "G1.1", depth: 3, title: "12/9 中執會：立委補選布局", status: "active",
+            body: "<p><b>議程</b>：討論立委補選工作小組＋人選籌備（8 席補選：台中市、高雄市、嘉義市、彰化縣、雲林縣等）。</p>" +
+              "<p><b>藍營對比</b>：藍營中常委羅明才抛「五虎將」（盧秀燕、韓國瑜、黃敏惠、柯志恩、魏平政），但韓國瑜「微笑不答」、張麗善「我已負傷累累」——藍營人選卡住，綠營 12/9 直接開會。</p>" +
+              "<div class='src'>來源：中央社記者 12/2「力拚立委補選 民進黨12/9開中執會討論」；ETtoday 12/2</div>" +
+              "<div class='decision'><b>決策</b>：往下挖 L4（綠營人選名單）＋往上收</div>" },
+          {
+            id: "G1.2", depth: 3, title: "12/19 策略營：新科縣市長整軍", status: "active",
+            body: "<p><b>目的</b>：賴清德邀集全体民進黨籍縣市長當選人，「經驗傳承與施政分享」，協助新科首長——這是 2028 布局的「地方執政底盤」。</p>" +
+              "<p><b>訊號</b>：綠營把「地方執政」當 2028 的基礎工程，不同於藍營的「總統人選競逐」優先序。</p>" +
+              "<div class='src'>來源：自由時報 12/6「賴清德選後整軍」；yahoo 12/6「綠營地方版圖翻倍！賴總統選後擬辦策略營」</div>" +
+              "<div class='decision'><b>決策</b>：往上收（G1 主軸）＋同層展開（12/13 餐敘節點）</div>" },
+          {
+            id: "G1.3", depth: 3, title: "綠營地方版圖的 2028 意義", status: "active",
+            body: "<p><b>結構意義</b>：綠營 10 席＋無黨籍 1 席＝「重返兩位數」，且首次擴張至中台灣四縣（中彰雲＋竹縣）。這打破「藍守北、綠守南」的舊版圖，形成「藍綠各半、中台灣關鍵」的新均勢。</p>" +
+              "<p><b>2028 影響</b>：賴清德的「中台灣執政經驗」成為 2028 總統連任的基礎；藍營則失去「中台灣跳板」。</p>" +
+              "<div class='src'>來源：關鍵評論網「2026地方選舉版圖重組」；報導者「18張圖表，帶你看2026九合一選舉關鍵結果」</div>" +
+              "<div class='decision'><b>決策</b>：往下挖 L4（中台灣選民結構變化）＋往上收</div>" }
+        ]
+      },
+      {
+        id: "N1", depth: 2, title: "中立變數：驗票、補選、第三方", status: "active",
+        body: "<p><b>雲林驗票</b>：劉建國（綠）173 票險勝張嘉郡（藍），12/7 地院驗票、638 個投開票所重計、20 天內完成。廢票 8,885 張是翻盤關鍵。</p>" +
+          "<p><b>立委補選</b>：8 席補選，藍營「五虎將」提案但人選卡住；綠營 12/9 中執會啟動布局。</p>" +
+          "<p><b>第三方</b>：民眾黨在地方議會的存在感、藍白合裂痕、黃國昌的 2028 合作提問。</p>" +
+          "<div class='src'>來源：華視 12/6「僅差173票！驗票前夕劉建國、張嘉郡選後首同框」；yahoo 12/6「雲林雙驗票12/7登場 廢票多達8885張成翻盤關鍵」</div>" +
+          "<div class='decision'><b>決策</b>：往下展開 3 個子節點（雲林驗票、立委補選、藍白合裂痕）</div>",
+        children: [
+          {
+            id: "N1.1", depth: 3, title: "雲林驗票：173 票之爭", status: "active",
+            body: "<p><b>程序</b>：張嘉郡 11/29 繳保證金聲請驗票→雲林地院 12/7 啟動全面驗票→638 個投開票所重計→20 天內完成→選委會 7 日內重行審定。</p>" +
+              "<p><b>變數</b>：廢票 8,885 張（有效票 362,473 張的 2.4%）——若廢票有效性被挑戰，可能影響「當選無效之訴」。</p>" +
+              "<div class='src'>來源：華視 12/6；中時 12/6「雲林173票之爭掀驗票大戰」；風傳媒 12/6「雲林驗票他確定當選！失蹤選票對誰有利」</div>" +
+              "<div class='decision'><b>決策</b>：往下挖 L4（驗票結果對藍綠版圖的 Impact）＋往上收</div>" },
+          {
+            id: "N1.2", depth: 3, title: "立委補選：8 席的攻防", status: "active",
+            body: "<p><b>藍營</b>：羅明才「五虎將」提案（盧秀燕→台中、韓國瑜→雲林、黃敏惠→嘉義市、柯志恩→高雄、魏平政→彰化）。但韓國瑜「微笑不答」、張麗善「我已負傷累累」——人選卡住。</p>" +
+              "<p><b>綠營</b>：12/9 中執會討論工作小組＋人選，直接啟動布局。</p>" +
+              "<div class='src'>來源：中央社記者 12/2「8席立委補選 國民黨中常委擬提案」；ETtoday 12/2；三立 12/3</div>" +
+              "<div class='decision'><b>決策</b>：往下挖 L4（補選結果對 2028 布局的 Impact）＋往上收</div>" },
+          {
+            id: "N1.3", depth: 3, title: "藍白合裂痕與 2028 制約", status: "active",
+            body: "<p><b>裂痕</b>：藍白在部分縣市合作出現狀況。許宇甄（藍委）12/6 公開建議「磋商機制制度化」；黃國昌 12/6 問「2028 要不要繼續合作」，國民黨一週沒回應。</p>" +
+              "<p><b>影響</b>：藍白合若破，2028 藍營失去「在野大聯盟」槓桿；若修補，盧／侯／韓的位置重排。</p>" +
+              "<div class='src'>來源：中時 12/6「許宇甄：藍白合出現裂痕」；yahoo 12/6「2028藍白繼續合作？黃國昌：問了一週沒回應」</div>" +
+              "<div class='decision'><b>決策</b>：往下挖 L4（民眾党主席黃國昌的变量）＋往上收</div>" }
+        ]
+      },
+      {
+        id: "X1", depth: 2, title: "外部因素：美中、經貿、地方財政", status: "active",
+        body: "<p><b>經貿</b>：韓國瑜訪美團（亞利桑那州商務廳、台商投資 3 建言）；經濟部 2026 全球招商論壇 27 家廠商 6,660 億投資。</p>" +
+          "<p><b>美中</b>：對美關稅、半導體地緣政治、新南向——這些是 2028 總統選舉的「政策背景」，不是候選人的「戰術」。</p>" +
+          "<div class='src'>來源：聯合報 11/23「韓國瑜訪團會亞利桑那州商務廳」；經濟日報 11/23；yahoo 11/20「經部大招商！引資6,660億」</div>" +
+          "<div class='decision'><b>決策</b>：往下展開 2 個子節點（韓國瑜的經貿角色、美中对 2028 的制約）＋往上收</div>",
+        children: [
+          { id: "X1.1", depth: 3, title: "韓國瑜的經貿角色：從立院到國際", status: "active",
+            body: "<p><b>動作</b>：率跨黨派訪美團、會亞利桑那州商務廳、提台商投資 3 建言（基礎設施、工作簽證、租稅優惠）。</p>" +
+              "<p><b>意義</b>：這是韓國瑜「抗打」敘事的一部分——「該檢驗的已被檢驗」，包括國會表現＋國際經貿。</p>" +
+              "<div class='src'>來源：聯合報 11/23；經濟日報 11/23；Yahoo 11/23</div>" +
+              "<div class='decision'><b>決策</b>：往上收（B1.1.1 韓國瑜節點）＋同層展開（MLB／韓企聯 3500 億投資節點）</div>" },
+          { id: "X1.2", depth: 3, title: "韓企聯 3500 億對美投資＋MLB", status: "unverified",
+            body: "<p><b>事件</b>：韓國企業聯合會（FKI）在 MLB Nationals 主場推動 3,500 億美元對美投資承諾。韓國瑜是否有角色？目前無直接證據關聯，但「韓國瑜＋MLB＋對美投資」的敘事組合值得追蹤。</p>" +
+              "<p><b>查證</b>：無韓國瑜直接参与 FKI 活動的報導。此節點標「待驗證」。</p>" +
+              "<div class='src'>來源：yahoo 11/26「韓企聯大手筆推動在美3500億美元投資」</div>" +
+              "<div class='decision'><b>決策</b>：刪除（無韓國瑜直接關聯，純推測）——或降級為「待驗證」掛著</div>" }
+        ]
+      }
+    ]
+  }
+];
+
+function renderTree(nodes, container) {
+  nodes.forEach(function(node) {
+    var wrap = document.createElement('div');
+    var nodeDiv = document.createElement('div');
+    nodeDiv.className = 'node' + (node.status === 'root' ? ' root-node' : '');
+    var statusClass = node.status === 'root' ? 's-root' : node.status === 'unverified' ? 's-unverified' : 's-active';
+    var statusText = node.status === 'root' ? 'ROOT' : node.status === 'unverified' ? '待驗證' : 'ACTIVE';
+    var hasChildren = node.children && node.children.length > 0;
+
+    var head = document.createElement('div');
+    head.className = 'node-head';
+    head.innerHTML =
+      '<span class="node-id">' + node.id + '</span>' +
+      '<span class="node-depth d' + node.depth + '">L' + node.depth + '</span>' +
+      '<span class="node-title">' + node.title + '</span>' +
+      '<span class="node-status ' + statusClass + '">' + statusText + '</span>' +
+      '<span class="toggle">' + (hasChildren ? '▼' : '') + '</span>';
+    head.onclick = function() { toggleNode(nodeDiv); };
+
+    var bodyDiv = document.createElement('div');
+    bodyDiv.className = 'node-body';
+    bodyDiv.innerHTML = node.body;
+
+    nodeDiv.appendChild(head);
+    nodeDiv.appendChild(bodyDiv);
+    wrap.appendChild(nodeDiv);
+
+    var childContainer = null;
+    if (hasChildren) {
+      childContainer = document.createElement('div');
+      childContainer.className = 'children';
+      renderTree(node.children, childContainer);
+      wrap.appendChild(childContainer);
+    }
+
+    container.appendChild(wrap);
+    nodeDiv._childContainer = childContainer;
+  });
+}
+
+function toggleNode(nodeDiv) {
+  var body = nodeDiv.querySelector('.node-body');
+  var toggle = nodeDiv.querySelector('.toggle');
+  var childContainer = nodeDiv._childContainer;
+  var isOpen = !body.classList.contains('hidden');
+
+  if (isOpen) {
+    body.classList.add('hidden');
+    if (toggle) toggle.textContent = '▶';
+    if (childContainer) childContainer.classList.add('hidden');
+  } else {
+    body.classList.remove('hidden');
+    if (toggle && childContainer) toggle.textContent = '▼';
+    if (childContainer) childContainer.classList.remove('hidden');
+  }
+}
+
+function countNodes(nodes) {
+  var count = 0;
+  nodes.forEach(function(n) { count++; if (n.children) count += countNodes(n.children); });
+  return count;
+}
+
+function maxDepth(nodes) {
+  var m = 0;
+  nodes.forEach(function(n) { m = Math.max(m, n.depth); if (n.children) m = Math.max(m, maxDepth(n.children)); });
+  return m;
+}
+
+function expandAll() {
+  document.querySelectorAll('.node-body.hidden').forEach(function(el) { el.classList.remove('hidden'); });
+  document.querySelectorAll('.children.hidden').forEach(function(el) { el.classList.remove('hidden'); });
+  document.querySelectorAll('.toggle').forEach(function(el) { if (el.textContent) el.textContent = '▼'; });
+}
+
+function collapseAll() {
+  document.querySelectorAll('.node-body').forEach(function(el) { el.classList.add('hidden'); });
+  document.querySelectorAll('.children').forEach(function(el) { el.classList.add('hidden'); });
+  document.querySelectorAll('.toggle').forEach(function(el) { if (el.textContent) el.textContent = '▶'; });
+}
+
+var treeEl = document.getElementById('tree');
+renderTree(TREE, treeEl);
+document.getElementById('nodeCount').textContent = countNodes(TREE);
+document.getElementById('depthCount').textContent = maxDepth(TREE);
+
+</script>
 </body>
 </html>
