@@ -274,6 +274,7 @@ function renderTree(nodes, container, parentDepth = 0) {
     if (node.children && node.children.length > 0) {
       const childContainer = document.createElement('div');
       childContainer.className = 'children';
+      childContainer.dataset.parent = node.id;
       container.appendChild(childContainer);
       renderTree(node.children, childContainer, node.depth);
     }
@@ -281,14 +282,21 @@ function renderTree(nodes, container, parentDepth = 0) {
 }
 
 function toggleNode(head) {
+  const nodeDiv = head.parentElement;
   const body = head.nextElementSibling;
   const toggle = head.querySelector('.toggle');
-  if (body.classList.contains('open')) {
+  // Find the children container (next sibling after nodeDiv)
+  let sibling = nodeDiv.nextElementSibling;
+  const childContainer = (sibling && sibling.classList.contains('children')) ? sibling : null;
+  const isOpen = body.classList.contains('open');
+  if (isOpen) {
     body.classList.remove('open');
     toggle.textContent = '▶';
+    if (childContainer) childContainer.style.display = 'none';
   } else {
     body.classList.add('open');
     toggle.textContent = '▼';
+    if (childContainer) childContainer.style.display = '';
   }
 }
 
