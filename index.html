@@ -166,7 +166,29 @@ const TREE = [
             body: "<p><b>議程</b>：討論立委補選工作小組＋人選籌備（8 席補選：台中市、高雄市、嘉義市、彰化縣、雲林縣等）。</p>" +
               "<p><b>藍營對比</b>：藍營中常委羅明才抛「五虎將」（盧秀燕、韓國瑜、黃敏惠、柯志恩、魏平政），但韓國瑜「微笑不答」、張麗善「我已負傷累累」——藍營人選卡住，綠營 12/9 直接開會。</p>" +
               "<div class='src'>來源：中央社記者 12/2「力拚立委補選 民進黨12/9開中執會討論」；ETtoday 12/2</div>" +
-              "<div class='decision'><b>決策</b>：往下挖 L4（綠營人選名單）＋往上收</div>" },
+              "<div class='decision'><b>決策</b>：往下挖 L4（綠營人選名單＋制度創新）＋往上收</div>",
+            children: [
+              { id: "G1.1.1", depth: 4, title: "補選協調小組：徐國勇＋邱義仁領軍", status: "active",
+                body: "<p><b>12/9 中執會決議</b>：成立「補選協調小組」，由秘書長徐國勇＋邱義仁擔任總召集人。</p>" +
+                  "<p><b>職責</b>：徵詢各區人選、協調提名，具體時程由小組安排。</p>" +
+                  "<p><b>結構意義</b>：這是綠營「地方執政 → 立法部門」的具體橋樑——新科縣市長的執政經驗直接轉化為 2028 立委提名優勢。</p>" +
+                  "<div class='src'>來源：壹蘋新聞網 12/9「8席立委出缺 民進黨補選小組拍板！徐國勇 邱義仁領軍」</div>" +
+                  "<div class='decision'><b>決策</b>：往上收（G1.1 主軸）＋往下挖 L5（徐國勇/邱義仁的政治計算）</div>" },
+              { id: "G1.1.2", depth: 4, title: "勝選條款：補選勝出者優先提名 2028", status: "active",
+                body: "<p><b>制度創新</b>：中執會同意，若黨徵召人選在補選中勝出，2028 年立委選舉將**優先提名**該人。</p>" +
+                  "<p><b>背後邏輯</b>：明年立委補選時程可能與 2028 年立委初選撞期——勝選條款避免「補選歸補選、初選歸初選」的資源浪費。</p>" +
+                  "<p><b>對人選的影響</b>：現任立委或公認有勝選機會的人，會更積極投入補選；反之，若補選被視為「必敗」，綠營可能直接保留 2028 提名給更有實力的人。</p>" +
+                  "<div class='src'>來源：Yahoo 12/9「綠營立委補選『勝選條款』曝光 當選者優先直攻2028」</div>" +
+                  "<div class='decision'><b>決策</b>：往下挖 L5（勝選條款的制度設計細節）＋往上收（G1.1 主軸）</div>" },
+              { id: "G1.1.3", depth: 4, title: "8 席補選版圖：藍綠攻防焦點", status: "unverified",
+                body: "<p><b>補選席次</b>：8 席區域立委出缺（台中市、高雄市、嘉義市、彰化縣、雲林縣等）。</p>" +
+                  "<p><b>藍營困境</b>：韓國瑜被點名征戰雲林但「微笑不答」、張麗善「我已負傷累累」——人選卡住。</p>" +
+                  "<p><b>綠營優勢</b>：12/9 直接啟動布局，補選協調小組已成立——「藍營还在找人選，綠營已经開會了」。</p>" +
+                  "<p><b>待驗證</b>：實際人選名單尚未公布，需追蹤小組後續會議。</p>" +
+                  "<div class='src'>來源：中央社記者 12/2；ETtoday 12/2；壹蘋新聞網 12/9</div>" +
+                  "<div class='decision'><b>決策</b>：往上收（G1.1 主軸）＋標「待驗證」等名單公布</div>" }
+            ]
+          },
           {
             id: "G1.2", depth: 3, title: "12/19 策略營：新科縣市長整軍", status: "active",
             body: "<p><b>目的</b>：賴清德邀集全体民進黨籍縣市長當選人，「經驗傳承與施政分享」，協助新科首長——這是 2028 布局的「地方執政底盤」。</p>" +
@@ -231,7 +253,8 @@ const TREE = [
     ]
   }
 ];
-
+</script>
+<script>
 function renderTree(nodes, container) {
   nodes.forEach(function(node) {
     var wrap = document.createElement('div');
@@ -317,7 +340,6 @@ var treeEl = document.getElementById('tree');
 renderTree(TREE, treeEl);
 document.getElementById('nodeCount').textContent = countNodes(TREE);
 document.getElementById('depthCount').textContent = maxDepth(TREE);
-
 </script>
 </body>
 </html>
